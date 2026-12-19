@@ -2,7 +2,7 @@ name: build-remote
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    tags: ['v*']
 permissions:
   contents: write
 jobs:
@@ -10,13 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: dtolnay/rust-toolchain@stable
       - run: |
           cargo build --release -p goose-cli --bin goose
-          sha256sum target/release/goose > target/release/goose.sha256
+          cd target/release && sha256sum goose > goose.sha256
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0-rc-04-27-0
+          tag_name: ${{ github.ref_name }}
           files: |
             target/release/goose
             target/release/goose.sha256   
